@@ -20,7 +20,9 @@ use crate::inbound::socks::Socks5;
 use crate::inbound::{self, Inbound, Listeners};
 use crate::limits::{auto_max_connections, soft_nofile_limit};
 use crate::pool::WsPool;
-use crate::runtime::{AbortOnDrop, Runtime};
+use crate::runtime::Runtime;
+#[cfg(target_os = "linux")]
+use crate::runtime::AbortOnDrop;
 
 /// Why [`run`] / [`run_with_listen`] stopped before serving, or failed to start.
 #[derive(Debug)]
@@ -522,11 +524,11 @@ pub async fn run_with_listen(
     let config = Arc::new(config);
     // The sender remains alive for the lifetime of the monitor. The local
     // domain list is immutable for this process; there is no remote refresh.
-    let (config_tx, _config_rx) = watch::channel(Arc::clone(&config));
+    let (config_tx, config_rx) = watch::channel(Arc::clone(&config));
     #[cfg(target_os = "linux")]
     let transparent = transparent.map(|(firewall, pick)| {
         let monitor = tokio::spawn(crate::transparent::monitor(
-            _config_rx.clone(),
+            config_rx.clone(),
             Arc::clone(&runtime),
             pick,
             firewall.status_path(),
