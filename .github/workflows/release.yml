@@ -44,8 +44,6 @@ jobs:
                 include:
                     - target: aarch64-unknown-linux-musl
                       os: ubuntu-latest
-                    - target: aarch64-apple-darwin
-                      os: macos-latest
                     - target: x86_64-unknown-linux-musl
                       os: ubuntu-latest
                     - target: mipsel-unknown-linux-musl
@@ -54,16 +52,18 @@ jobs:
                       os: ubuntu-latest
                     - target: armv7-unknown-linux-musleabi
                       os: ubuntu-latest
-                    - target: x86_64-apple-darwin
-                      os: macos-latest
-                    - target: x86_64-pc-windows-gnu
-                      os: windows-latest
-                    - target: universal-apple-darwin
-                      os: macos-latest
                     - target: mips-unknown-linux-musl
                       os: ubuntu-latest
-                    # Windows 7: tier-3 targets, built by
-                    # .github/scripts/build-win7.sh rather than the action (#156).
+
+                    # Windows GNU
+                    - target: x86_64-pc-windows-gnu
+                      os: windows-latest
+
+                    # Windows MSVC x64
+                    - target: x86_64-pc-windows-msvc
+                      os: windows-latest
+
+                    # Windows 7
                     - target: x86_64-win7-windows-msvc
                       os: windows-latest
                       win7: true
@@ -601,9 +601,9 @@ jobs:
                   # catches an asset from the six macOS/Windows targets going
                   # missing without spelling out archive names this job never
                   # chose; the per-group counts say which path came up short.
-                  if [[ "${#all[@]}" -ne 24 || "${#musl[@]}" -ne 12 ||
+                  if [[ "${#all[@]}" -ne 22 || "${#musl[@]}" -ne 12 ||
                         "${#apks[@]}" -ne 4 || "${#luci[@]}" -ne 2 ]]; then
-                      echo "::error::release carries ${#all[@]} assets, expected 24: ${#musl[@]}/12 musl tarballs, ${#apks[@]}/4 APKs, ${#luci[@]}/2 LuCI packages"
+                      echo "::error::release carries ${#all[@]} assets, expected 22: ${#musl[@]}/12 musl tarballs, ${#apks[@]}/4 APKs, ${#luci[@]}/2 LuCI packages"
                       printf '%s\n' "${all[@]}"
                       exit 1
                   fi
