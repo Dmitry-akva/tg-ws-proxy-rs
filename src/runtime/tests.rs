@@ -32,7 +32,7 @@ fn ipv4_preference_keeps_the_last_routable_ipv4_override_first() {
         assert_eq!(runtime.direct_dc_target(&cfg, 2), Some("192.0.2.2"));
         let targets = runtime.direct_dc_redirects(&cfg);
         assert_eq!(targets.get(&2).map(String::as_str), Some("192.0.2.2"));
-        assert!(!targets.contains_key(&9));
+        assert_eq!(targets.contains_key(&9), routed);
     }
 }
 
